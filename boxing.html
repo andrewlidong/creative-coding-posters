@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fight Night — Shader Poster</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Arial Black', 'Impact', Arial, sans-serif;
+  }
+  .poster {
+    position: relative;
+    width: 600px;
+    height: 900px;
+    overflow: hidden;
+    box-shadow:
+      0 0 60px rgba(255, 140, 0, 0.25),
+      0 0 120px rgba(220, 50, 0, 0.12),
+      0 0 8px rgba(255,200,80,0.4);
+  }
+  canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: block;
+  }
+  .overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    width: 100%;
+    text-align: center;
+    padding: 26px 24px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .eyebrow {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 7px;
+    color: #B89840;
+    text-transform: uppercase;
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+  .title {
+    font-size: 96px;
+    font-weight: 900;
+    color: #FFD700;
+    letter-spacing: 10px;
+    text-transform: uppercase;
+    line-height: 0.88;
+    text-shadow:
+      0 0 28px rgba(255, 140, 0, 0.9),
+      0 0 60px rgba(255, 80, 0, 0.5),
+      4px 4px 0 #7A2800,
+      -1px -1px 0 #AA5500;
+  }
+  .tagline {
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    letter-spacing: 9px;
+    color: #CCC;
+    text-transform: uppercase;
+    font-weight: 400;
+    margin-top: 10px;
+  }
+  .rule {
+    width: 75%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #C0A050, #FFD700, #C0A050, transparent);
+    margin: 12px auto;
+  }
+
+  /* ── FIGHTER NAMEPLATE ROW ── */
+  .matchup {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 28px;
+    margin-top: 2px;
+  }
+  .fighter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .corner-tag {
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    border: 1px solid;
+    padding: 2px 7px;
+  }
+  .corner-tag.red  { color: #FF6060; border-color: #FF6060; }
+  .corner-tag.blue { color: #6090FF; border-color: #6090FF; }
+  .fname {
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .fname.red  { color: #FFAAAA; text-shadow: 0 0 14px rgba(255,60,60,0.6); }
+  .fname.blue { color: #AABBFF; text-shadow: 0 0 14px rgba(60,100,255,0.6); }
+  .record {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    color: #777;
+    letter-spacing: 3px;
+  }
+  .vs {
+    font-size: 32px;
+    font-weight: 900;
+    color: rgba(220,220,220,0.85);
+    letter-spacing: 3px;
+    text-shadow: 0 0 18px rgba(255,255,255,0.2);
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    text-align: center;
+    padding: 14px 20px 22px;
+    background: linear-gradient(to top, rgba(0,0,0,0.85) 60%, transparent);
+  }
+  .venue {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: #999;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  .date {
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    letter-spacing: 6px;
+    color: #C8A048;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-top: 5px;
+  }
+  .ppv {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: #555;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+  <canvas id="c" width="600" height="900"></canvas>
+
+  <div class="overlay">
+    <div class="header">
+      <p class="eyebrow">World Heavyweight Championship</p>
+      <div class="title">FIGHT<br>NIGHT</div>
+      <p class="tagline">★ &nbsp; Main Event &nbsp; ★</p>
+      <div class="rule"></div>
+      <div class="matchup">
+        <div class="fighter">
+          <span class="corner-tag red">Red Corner</span>
+          <span class="fname red">IRON MIKE</span>
+          <span class="record">50 · 3 · 0</span>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter">
+          <span class="corner-tag blue">Blue Corner</span>
+          <span class="fname blue">APOLLO</span>
+          <span class="record">47 · 2 · 1</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p class="venue">Madison Square Garden &nbsp;·&nbsp; New York, NY</p>
+      <p class="date">April 19, 2026</p>
+      <p class="ppv">Live on Pay-Per-View &nbsp;·&nbsp; 9 PM ET</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+if (!gl) { document.body.innerHTML = '<p style="color:red;padding:20px">WebGL not supported</p>'; }
+
+/* ─────────────────────────────────────────────
+   VERTEX SHADER  (full-screen quad)
+───────────────────────────────────────────── */
+const VERT = `
+  attribute vec2 a_pos;
+  void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
+`;
+
+/* ─────────────────────────────────────────────
+   FRAGMENT SHADER
+───────────────────────────────────────────── */
+const FRAG = `
+precision highp float;
+uniform vec2  u_res;
+uniform float u_time;
+
+/* ══════════════════════════════════
+   UTILITY
+══════════════════════════════════ */
+float hash2(vec2 p) {
+  p = fract(p * vec2(234.34, 435.345));
+  p += dot(p, p + 34.23);
+  return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash2(i), hash2(i+vec2(1,0)), f.x),
+    mix(hash2(i+vec2(0,1)), hash2(i+vec2(1,1)), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  mat2 R = mat2(0.8,-0.6,0.6,0.8);
+  for (int i=0;i<5;i++) { v += a*noise(p); p=R*p*2.1; a*=0.5; }
+  return v;
+}
+
+/* ══════════════════════════════════
+   SDF PRIMITIVES
+══════════════════════════════════ */
+float sdCircle(vec2 p, float r) { return length(p)-r; }
+
+float sdBox(vec2 p, vec2 b) {
+  vec2 d = abs(p)-b;
+  return length(max(d,0.0)) + min(max(d.x,d.y),0.0);
+}
+float sdRndBox(vec2 p, vec2 b, float r) { return sdBox(p,b-r)-r; }
+
+float sdCap(vec2 p, vec2 a, vec2 b, float r) {
+  vec2 pa=p-a, ba=b-a;
+  float h = clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0);
+  return length(pa-ba*h)-r;
+}
+
+float smin(float a, float b, float k) {
+  float h = max(k-abs(a-b),0.0)/k;
+  return min(a,b)-h*h*k*0.25;
+}
+
+/* ══════════════════════════════════
+   RING GEOMETRY
+══════════════════════════════════ */
+float ringFloor(vec2 p) {
+  return sdBox(p-vec2(0.0,-0.70), vec2(0.60,0.038));
+}
+
+float rope(vec2 p, float y) {
+  return sdCap(p, vec2(-0.565,y), vec2(0.565,y), 0.0095);
+}
+
+float ringScene(vec2 p) {
+  float d = rope(p, -0.50);
+  d = min(d, rope(p, -0.34));
+  d = min(d, rope(p, -0.17));
+  d = min(d, rope(p,  0.01));
+  /* corner posts */
+  d = min(d, sdRndBox(p-vec2(-0.565,-0.335), vec2(0.016,0.395), 0.012));
+  d = min(d, sdRndBox(p-vec2( 0.565,-0.335), vec2(0.016,0.395), 0.012));
+  return d;
+}
+
+/* ══════════════════════════════════
+   FIGHTER 1  (faces +x, jab extended)
+   local space: body-mass ~origin, height ≈ ±0.32
+══════════════════════════════════ */
+float f1Shape(vec2 p) {
+  /* head */
+  float d = sdCircle(p-vec2(0.07,0.260), 0.058);
+  /* neck */
+  d = smin(d, sdCap(p, vec2(0.04,0.185), vec2(0.06,0.215), 0.023), 0.020);
+  /* torso */
+  d = smin(d, sdRndBox(p-vec2(0.00,0.060), vec2(0.050,0.110), 0.022), 0.034);
+  /* hips */
+  d = smin(d, sdRndBox(p-vec2(-0.010,-0.075), vec2(0.046,0.042), 0.018), 0.026);
+  /* lead arm (jab, +x) */
+  d = smin(d, sdCap(p, vec2(-0.030,0.130), vec2(0.270,0.175), 0.026), 0.022);
+  /* lead glove */
+  d = smin(d, sdCircle(p-vec2(0.295,0.175), 0.037), 0.018);
+  /* rear arm (guard, at chin) */
+  d = smin(d, sdCap(p, vec2(0.050,0.120), vec2(0.075,0.245), 0.024), 0.018);
+  /* rear glove */
+  d = smin(d, sdCircle(p-vec2(0.075,0.258), 0.034), 0.014);
+  /* shorts band */
+  d = smin(d, sdRndBox(p-vec2(-0.005,-0.130), vec2(0.048,0.028), 0.014), 0.020);
+  /* lead leg */
+  d = smin(d, sdCap(p, vec2(0.025,-0.155), vec2(0.055,-0.295), 0.031), 0.024);
+  /* rear leg */
+  d = smin(d, sdCap(p, vec2(-0.040,-0.155), vec2(-0.075,-0.295), 0.031), 0.024);
+  /* shoes */
+  d = smin(d, sdRndBox(p-vec2( 0.075,-0.312), vec2(0.054,0.013), 0.012), 0.017);
+  d = smin(d, sdRndBox(p-vec2(-0.068,-0.312), vec2(0.048,0.013), 0.012), 0.017);
+  return d;
+}
+float f1SDF(vec2 p) { return f1Shape(p - vec2(-0.200,-0.320)); }
+
+/* ══════════════════════════════════
+   FIGHTER 2  (mirrors +x → faces -x, right cross)
+══════════════════════════════════ */
+float f2Shape(vec2 p) {
+  p.x = -p.x;   /* mirror to face left */
+  /* head (ducked / slipping) */
+  float d = sdCircle(p-vec2(0.045,0.225), 0.056);
+  /* neck */
+  d = smin(d, sdCap(p, vec2(0.025,0.150), vec2(0.042,0.186), 0.022), 0.019);
+  /* torso (leaning fwd) */
+  d = smin(d, sdRndBox(p-vec2(-0.015,0.040), vec2(0.050,0.108), 0.022), 0.033);
+  /* hips */
+  d = smin(d, sdRndBox(p-vec2(-0.018,-0.082), vec2(0.044,0.040), 0.017), 0.025);
+  /* rear arm (right cross, extended) */
+  d = smin(d, sdCap(p, vec2(0.055,0.105), vec2(0.265,0.155), 0.026), 0.022);
+  /* rear glove */
+  d = smin(d, sdCircle(p-vec2(0.285,0.155), 0.037), 0.018);
+  /* lead arm (parry / guard up) */
+  d = smin(d, sdCap(p, vec2(-0.025,0.110), vec2(0.095,0.195), 0.023), 0.018);
+  /* lead glove */
+  d = smin(d, sdCircle(p-vec2(0.105,0.200), 0.033), 0.014);
+  /* shorts */
+  d = smin(d, sdRndBox(p-vec2(-0.012,-0.130), vec2(0.046,0.027), 0.013), 0.019);
+  /* lead leg */
+  d = smin(d, sdCap(p, vec2(0.030,-0.152), vec2(0.062,-0.292), 0.030), 0.024);
+  /* rear leg */
+  d = smin(d, sdCap(p, vec2(-0.035,-0.152), vec2(-0.068,-0.292), 0.030), 0.024);
+  /* shoes */
+  d = smin(d, sdRndBox(p-vec2( 0.072,-0.308), vec2(0.052,0.013), 0.012), 0.017);
+  d = smin(d, sdRndBox(p-vec2(-0.062,-0.308), vec2(0.047,0.013), 0.012), 0.017);
+  return d;
+}
+float f2SDF(vec2 p) { return f2Shape(p - vec2(0.200,-0.320)); }
+
+/* ══════════════════════════════════
+   SPOTLIGHT  (swaying, warm overhead)
+══════════════════════════════════ */
+float spotLight(vec2 uv) {
+  float sway = 0.035 * sin(u_time * 0.28);
+  vec2  lp   = vec2(sway, 1.15);
+  vec2  tv   = uv - lp;
+  float dist = length(tv);
+
+  /* cone: angle from straight-down */
+  float ang      = atan(abs(tv.x), max(-tv.y, 0.001));
+  float halfCone = 0.44;
+  float cone     = smoothstep(halfCone, halfCone*0.65, ang);
+
+  /* inverse-square falloff */
+  float falloff  = 1.0 / (1.0 + dist*dist*0.9);
+
+  /* volumetric god-ray flicker via noise */
+  float god = 0.0;
+  vec2  rd  = normalize(tv);
+  for (int i=0; i<14; i++) {
+    float t = 0.05*float(i);
+    god += noise(lp + rd*t * 3.8 + u_time*0.12) * (1.0 - t*1.3);
+  }
+  god = clamp(god/14.0, 0.0, 1.0);
+
+  return cone * falloff * (0.55 + 0.45*god);
+}
+
+/* ══════════════════════════════════
+   MAIN
+══════════════════════════════════ */
+void main() {
+  /* aspect-corrected UVs: x∈[-0.667,0.667], y∈[-1,1] */
+  vec2 uv = (2.0*gl_FragCoord.xy - u_res) / u_res.y;
+
+  /* ── 1. ARENA BACKGROUND ─────────────────── */
+  float bg = fbm(uv*2.2 + u_time*0.018);
+  vec3 col = mix(vec3(0.018,0.022,0.048), vec3(0.035,0.040,0.075), bg*0.6);
+
+  /* subtle crowd silhouette noise at upper edges */
+  float crowd = noise(uv*9.0 + vec2(u_time*0.04,0.0));
+  float crowdMask = smoothstep(0.30,0.65,uv.y) + smoothstep(-0.38,-0.55,abs(uv.x)-0.45);
+  col += crowd * crowdMask * 0.018;
+
+  /* ── 2. SPOTLIGHT ────────────────────────── */
+  float spot = spotLight(uv);
+  col += vec3(0.88, 0.70, 0.35) * spot * 0.60;
+
+  /* bounce fill from canvas floor */
+  float bounceY = uv.y + 0.70;
+  float bounce  = exp(-max(bounceY,0.0)*3.2) * exp(-abs(uv.x)*2.6) * 0.18;
+  col += vec3(0.70, 0.58, 0.28) * bounce;
+
+  /* ── 3. RING CANVAS FLOOR ────────────────── */
+  float flD    = ringFloor(uv);
+  float flMask = smoothstep(0.006,-0.006, flD);
+  float grain  = noise(uv*vec2(55.0,6.0))*0.28 + noise(uv*22.0)*0.18;
+  vec3  canvas = vec3(0.20,0.165,0.125) + grain*0.045;
+  canvas      *= (0.55 + spot*0.55 + bounce*1.2);
+  col = mix(col, canvas, flMask*0.80);
+
+  /* ── 4. RING ROPES & POSTS ───────────────── */
+  float ringD = ringScene(uv);
+
+  /* soft glow halo */
+  float halo = exp(-abs(ringD)*28.0) * 0.35;
+  col += vec3(0.95,0.88,0.70) * halo * (0.45 + spot*0.60);
+
+  /* hard rope surface */
+  float ropeMask = smoothstep(0.004,-0.004, ringD);
+  /* rope colour: alternate red / white / blue / white for classic ring */
+  vec3 ropeCol = vec3(0.92,0.87,0.78);
+  if (abs(uv.y - 0.01) < 0.055) ropeCol = vec3(0.78,0.12,0.10);   /* top: red  */
+  if (abs(uv.y + 0.17) < 0.055) ropeCol = vec3(0.12,0.22,0.78);   /* 3rd: blue */
+  ropeCol *= (0.55 + spot*0.50);
+  col = mix(col, ropeCol, ropeMask*0.96);
+
+  /* ── 5. FIGHTER SILHOUETTES ──────────────── */
+  float f1d = f1SDF(uv);
+  float f2d = f2SDF(uv);
+
+  /* — Fighter 1  (RED) — */
+  /* outer glow */
+  col += vec3(0.85,0.08,0.02) * exp(-abs(f1d)*20.0) * 0.45 * (0.38 + spot*0.62);
+  /* rim light (bright edge facing the spotlight) */
+  float f1rim = 0.009 / (abs(f1d) + 0.005);
+  col += vec3(1.0, 0.35, 0.10) * f1rim * spot * 0.55;
+  /* body fill */
+  float f1m = smoothstep(0.004,-0.004, f1d);
+  vec3  f1c = vec3(0.110, 0.018, 0.018);
+  /* spotlight highlight inside silhouette */
+  f1c += vec3(0.38,0.12,0.04) * smoothstep(0.0,-0.06,f1d) * spot * 0.40;
+  col = mix(col, f1c, f1m);
+
+  /* — Fighter 2  (BLUE) — */
+  col += vec3(0.04,0.18,0.88) * exp(-abs(f2d)*20.0) * 0.45 * (0.38 + spot*0.62);
+  float f2rim = 0.009 / (abs(f2d) + 0.005);
+  col += vec3(0.15, 0.40, 1.0) * f2rim * spot * 0.55;
+  float f2m = smoothstep(0.004,-0.004, f2d);
+  vec3  f2c = vec3(0.015,0.040,0.150);
+  f2c += vec3(0.04,0.14,0.44) * smoothstep(0.0,-0.06,f2d) * spot * 0.40;
+  col = mix(col, f2c, f2m);
+
+  /* ── 6. GLOVE IMPACT FLASH ───────────────── */
+  /* midpoint between the extended gloves */
+  vec2  imp   = vec2(0.030,-0.165);
+  float iDist = length(uv - imp);
+  float pulse = 0.50 + 0.50*sin(u_time*5.2);
+  float iGlow = 0.022 / (iDist*iDist + 0.012);
+  col += vec3(1.0,0.80,0.22) * iGlow * pulse*pulse * 0.35;
+  /* tiny hard core */
+  col += vec3(1.0,1.0,0.80) * exp(-iDist*35.0) * pulse * 0.55;
+  /* impact ring wave */
+  float wave = abs(iDist - 0.04*(1.0+pulse*0.5));
+  col += vec3(1.0,0.60,0.10) * exp(-wave*80.0) * pulse * 0.25;
+
+  /* ── 7. POST-PROCESSING ──────────────────── */
+  /* subtle scanlines */
+  col *= 0.970 + 0.030*sin(gl_FragCoord.y * 2.80);
+
+  /* film grain */
+  float grn = (hash2(uv + fract(u_time*0.17) + 0.3) - 0.5) * 0.042;
+  col += grn;
+
+  /* vignette (screen-space) */
+  vec2  sc  = gl_FragCoord.xy / u_res;
+  vec2  vig = sc * (1.0 - sc);
+  col *= pow(clamp(vig.x*vig.y*18.0, 0.0, 1.0), 0.42);
+
+  /* ACES-ish filmic tone map */
+  col = (col*(2.51*col + 0.03)) / (col*(2.43*col + 0.59) + 0.14);
+  col = pow(max(col, 0.0), vec3(0.80));
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+/* ─────────────────────────────────────────────
+   WebGL setup
+───────────────────────────────────────────── */
+function mkShader(type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS))
+    console.error('Shader error:', gl.getShaderInfoLog(sh));
+  return sh;
+}
+
+const prog = gl.createProgram();
+gl.attachShader(prog, mkShader(gl.VERTEX_SHADER,   VERT));
+gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, FRAG));
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS))
+  console.error('Link error:', gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+
+/* full-screen triangle-strip quad */
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER,
+  new Float32Array([-1,-1,  1,-1,  -1,1,  1,1]), gl.STATIC_DRAW);
+const posLoc = gl.getAttribLocation(prog, 'a_pos');
+gl.enableVertexAttribArray(posLoc);
+gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+const uRes  = gl.getUniformLocation(prog, 'u_res');
+const uTime = gl.getUniformLocation(prog, 'u_time');
+gl.uniform2f(uRes, 600, 900);
+
+/* render loop */
+(function loop(ms) {
+  gl.uniform1f(uTime, ms * 0.001);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  requestAnimationFrame(loop);
+})(0);
+</script>
+</body>
+</html>
