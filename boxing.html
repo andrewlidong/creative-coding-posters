@@ -5,408 +5,353 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fight Night</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;background:#1a1410;display:flex;justify-content:center;align-items:center}
+html,body{width:100%;height:100%;overflow:hidden;background:#141010;display:flex;justify-content:center;align-items:center}
 
 .poster{
   position:relative;width:600px;height:900px;
   transform-origin:center;overflow:hidden;
-  /* slight drop-shadow so poster floats on the dark page */
-  box-shadow:0 8px 60px rgba(0,0,0,0.8);
+  background:#ece2cf;
+  box-shadow:0 10px 70px rgba(0,0,0,.85);
 }
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 
-/* ── inner border frame (screen-print registration look) ── */
-.poster::after{
-  content:'';position:absolute;inset:14px;
-  border:2px solid rgba(26,18,10,0.45);
-  pointer-events:none;z-index:10
-}
-
-/* ── overlay ── */
 .overlay{
   position:absolute;inset:0;pointer-events:none;
-  display:flex;flex-direction:column;
-  justify-content:space-between;padding:28px 32px 24px;
-  font-family:'Barlow Condensed',sans-serif
+  font-family:'Barlow Condensed','Arial Narrow',sans-serif;
+  color:#1c130c;
 }
 
-/* ── top block ── */
-.top{}
-.champ{
-  font-size:10px;letter-spacing:7px;text-transform:uppercase;
-  color:#1a120a;opacity:.55;font-weight:700;margin-bottom:6px
+/* ── thin double frame ── */
+.frame{position:absolute;inset:22px;border:2px solid #1c130c}
+.frame::after{content:'';position:absolute;inset:4px;border:1px solid rgba(28,19,12,.55)}
+
+/* ── title block, top-left ── */
+.titleblock{position:absolute;top:44px;left:46px;right:46px}
+.eyebrow{
+  font-size:13px;font-weight:700;letter-spacing:5px;text-transform:uppercase;
+  border-bottom:2px solid #1c130c;padding-bottom:7px;margin-bottom:10px;
+  display:flex;justify-content:space-between;
+}
+.eyebrow .no{color:#a5222b}
+.title{
+  font-family:'Archivo Black','Arial Black',sans-serif;
+  font-size:99px;line-height:.92;letter-spacing:-2px;text-transform:uppercase;
+  color:#1c130c;
+}
+.title em{
+  font-style:normal;color:#a5222b;
+  text-shadow:-3px 2px 0 rgba(28,19,12,.28);
 }
 
-/* misregistration title: black word + crimson ghost offset behind */
-.title{line-height:.88;text-transform:uppercase;font-weight:900;position:relative}
-.title span{
-  display:block;font-size:104px;letter-spacing:6px;
-  color:#1a120a;
-  /* red "second ink pass" slightly misaligned */
-  text-shadow:-4px -3px 0 rgba(192,24,36,0.55);
-}
-.title .night{
-  color:#c01824;
-  text-shadow:3px 3px 0 rgba(26,18,10,0.45)
+/* ── vertical side text ── */
+.side{
+  position:absolute;top:50%;right:31px;
+  transform:translateY(-50%) rotate(180deg);
+  writing-mode:vertical-rl;
+  font-size:11px;font-weight:700;letter-spacing:6px;text-transform:uppercase;
+  color:rgba(28,19,12,.62);
 }
 
-.rule{width:100%;height:2px;background:#1a120a;margin:14px 0 10px;opacity:.7}
-
-.matchup{
-  display:flex;justify-content:space-between;align-items:baseline
+/* ── matchup band, bottom ── */
+.card{position:absolute;left:46px;right:46px;bottom:44px}
+.bout{
+  display:flex;justify-content:space-between;align-items:baseline;
+  border-top:2px solid #1c130c;border-bottom:2px solid #1c130c;
+  padding:9px 2px 8px;
 }
-.fighter-name{font-size:20px;letter-spacing:3px;text-transform:uppercase;font-weight:900}
-.fighter-name.red{color:#c01824}
-.fighter-name.blu{color:#0e2068}
-.record{font-size:10px;letter-spacing:2px;color:#1a120a;opacity:.5;font-weight:700;margin-top:1px}
-.col{display:flex;flex-direction:column}
-.col.right{align-items:flex-end}
-.vs{font-size:14px;letter-spacing:4px;color:#1a120a;opacity:.45;font-weight:700}
-
-/* ── bottom block ── */
-.bottom{text-align:center}
-.venue{font-size:10px;letter-spacing:6px;text-transform:uppercase;color:#1a120a;opacity:.5;font-weight:700}
-.date{font-size:16px;letter-spacing:5px;text-transform:uppercase;color:#1a120a;font-weight:900;margin-top:4px}
+.bname{font-size:30px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.bname.red{color:#a5222b}
+.bname.blu{color:#22356e}
+.bvs{font-size:15px;font-weight:700;letter-spacing:3px;color:rgba(28,19,12,.55)}
+.meta{
+  display:flex;justify-content:space-between;
+  font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(28,19,12,.72);margin-top:9px;
+}
 </style>
 </head>
 <body>
 <div class="poster">
-  <canvas id="c" width="600" height="900"></canvas>
-
+  <canvas id="c"></canvas>
   <div class="overlay">
-    <div class="top">
-      <p class="champ">World Heavyweight Championship</p>
-      <div class="title">
-        <span class="fight">Fight</span>
-        <span class="night">Night</span>
-      </div>
-      <div class="rule"></div>
-      <div class="matchup">
-        <div class="col">
-          <span class="fighter-name red">Iron Mike</span>
-          <span class="record">50 · 3 · 0</span>
-        </div>
-        <span class="vs">vs</span>
-        <div class="col right">
-          <span class="fighter-name blu">Apollo</span>
-          <span class="record">47 · 2 · 1</span>
-        </div>
-      </div>
+    <div class="frame"></div>
+    <div class="titleblock">
+      <div class="eyebrow"><span>World Heavyweight Championship</span><span class="no">Bout № 12</span></div>
+      <div class="title">Fight<br><em>Night</em></div>
     </div>
-
-    <div class="bottom">
-      <p class="venue">Madison Square Garden · New York</p>
-      <p class="date">April 19, 2026</p>
+    <div class="side">Madison Square Garden — Twelve Rounds — Live</div>
+    <div class="card">
+      <div class="bout">
+        <span class="bname red">Iron Mike</span>
+        <span class="bvs">VS</span>
+        <span class="bname blu">Apollo</span>
+      </div>
+      <div class="meta"><span>April 19 · 2026</span><span>New York City</span><span>9 PM ET</span></div>
     </div>
   </div>
 </div>
 
 <script>
-const canvas = document.getElementById('c');
-const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-if (!gl) { document.body.textContent = 'WebGL not supported'; }
+const canvas=document.getElementById('c');
+const DPR=Math.min(window.devicePixelRatio||1,2);
+canvas.width=600*DPR; canvas.height=900*DPR;
+const gl=canvas.getContext('webgl')||canvas.getContext('experimental-webgl');
+if(!gl){document.body.textContent='WebGL not supported';}
 
-/* ── VERTEX ── */
-const VERT = `
-  attribute vec2 a_pos;
-  void main(){ gl_Position = vec4(a_pos,0.,1.); }
-`;
+const VERT=`attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 
-/* ── FRAGMENT ── */
-const FRAG = `
+const FRAG=`
 precision highp float;
-uniform vec2  u_res;
+uniform vec2 u_res;
 uniform float u_time;
 
-/* ═══════════════════════════════════
-   NOISE / HASH
-═══════════════════════════════════ */
-float h2(vec2 p){
-  p=fract(p*vec2(234.34,435.345));
-  p+=dot(p,p+34.23);
-  return fract(p.x*p.y);
+/* ── noise ── */
+float h2(vec2 p){p=fract(p*vec2(234.34,435.345));p+=dot(p,p+34.23);return fract(p.x*p.y);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+
+/* ── palette ── */
+const vec3 PAPER=vec3(.925,.885,.810);
+const vec3 INK  =vec3(.110,.075,.048);
+const vec3 GOLD =vec3(.855,.615,.170);
+const vec3 RED_HI=vec3(.760,.165,.150);
+const vec3 RED_MD=vec3(.560,.095,.105);
+const vec3 RED_LO=vec3(.330,.055,.080);
+const vec3 CREAM =vec3(.960,.905,.800);
+
+/* ── 3D SDF helpers ── */
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float sdEll(vec3 p,vec3 r){float k0=length(p/r);float k1=length(p/(r*r));return k0*(k0-1.)/max(k1,1e-4);}
+float sdRCyl(vec3 p,float r,float rr,float h){
+  vec2 d=vec2(length(p.xz)-r+rr,abs(p.y)-h);
+  return min(max(d.x,d.y),0.)+length(max(d,0.))-rr;
 }
-float n2(vec2 p){
-  vec2 i=floor(p),f=fract(p);
-  f=f*f*(3.-2.*f);
-  return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),
-             mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);
-}
-float fbm(vec2 p){
-  float v=0.,a=.5;
-  for(int i=0;i<4;i++){v+=a*n2(p);p*=2.1;a*=.5;}
-  return v;
+float sdTorus(vec3 p,vec2 t){vec2 q=vec2(length(p.xz)-t.x,p.y);return length(q)-t.y;}
+mat3 rotX(float a){float s=sin(a),c=cos(a);return mat3(1.,0.,0.,0.,c,-s,0.,s,c);}
+mat3 rotY(float a){float s=sin(a),c=cos(a);return mat3(c,0.,s,0.,1.,0.,-s,0.,c);}
+mat3 rotZ(float a){float s=sin(a),c=cos(a);return mat3(c,-s,0.,s,c,0.,0.,0.,1.);}
+
+/* ══════════════════════════════════════
+   BOXING GLOVE SDF
+   local space: fist centred at origin,
+   knuckles +z, thumb -x, wrist/cuff -y
+══════════════════════════════════════ */
+float glove(vec3 p,out float part){
+  /* main fist mass */
+  float fist=sdEll(p,vec3(.53,.44,.46));
+  /* knuckle ridge */
+  fist=smin(fist,sdEll(p-vec3(.02,.19,.22),vec3(.41,.24,.30)),.14);
+  /* finger-front bulge */
+  fist=smin(fist,sdEll(p-vec3(.0,-.05,.33),vec3(.43,.31,.20)),.12);
+  /* subtle knuckle scallops along the top */
+  for(int k=0;k<4;k++){
+    float fx=(float(k)-1.5)*.20+.02;
+    fist=smin(fist,sdEll(p-vec3(fx,.30,.18),vec3(.09,.10,.12)),.05);
+  }
+  /* thumb — tucked low on the palm side, toward the viewer */
+  vec3 tq=rotZ(-.50)*(p-vec3(-.42,-.28,.26));
+  fist=smin(fist,sdEll(tq,vec3(.16,.24,.18)),.08);
+
+  /* cuff */
+  vec3 cq=p-vec3(.0,-.58,-.10);
+  cq=rotX(.28)*cq;
+  float cuff=sdRCyl(cq,.34,.09,.22);
+  /* cuff trim ring */
+  float trim=sdTorus(cq-vec3(0.,-.20,0.),vec2(.34,.05));
+
+  float d=smin(fist,cuff,.05);
+  d=min(d,trim);
+
+  part=0.;                                  /* leather   */
+  if(cuff<fist && cuff<trim) part=1.;       /* cuff      */
+  if(trim<cuff && trim<fist) part=2.;       /* cream trim*/
+  return d;
 }
 
-/* ═══════════════════════════════════
-   SDF PRIMITIVES
-═══════════════════════════════════ */
-float sdC(vec2 p,float r){return length(p)-r;}
-float sdB(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
-float sdRB(vec2 p,vec2 b,float r){return sdB(p,b-r)-r;}
-float sdK(vec2 p,vec2 a,vec2 b,float r){
-  vec2 pa=p-a,ba=b-a;
-  return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.))-r;
+/* glove placed in world */
+const float GS=.66;   /* glove scale */
+float map(vec3 p,out float part){
+  p/=GS;
+  /* gentle float + slow sway */
+  p-=vec3(.03,-.06+.035*sin(u_time*.9),0.);
+  p=rotY(-.46+.10*sin(u_time*.45))*p;
+  p=rotX(-.54)*p;
+  p=rotZ(.16)*p;
+  return glove(p,part)*GS;
 }
-float sm(float a,float b,float k){
-  float h=max(k-abs(a-b),0.)/k;
-  return min(a,b)-h*h*k*.25;
-}
+float mapD(vec3 p){float _;return map(p,_);}
 
-/* ═══════════════════════════════════
-   GRAPHIC EFFECTS
-═══════════════════════════════════ */
-
-/* Starburst: n-pointed, inner r1, outer r2 */
-float burst(vec2 uv,vec2 c,float n,float r1,float r2){
-  vec2 d=uv-c;
-  float a=atan(d.y,d.x);
-  float t=abs(fract(a/6.2832*n)-.5)*2.; /* 0→1→0 per point */
-  float r=mix(r1,r2,t);
-  return smoothstep(r+.014,r-.014,length(d));
+vec3 calcN(vec3 p){
+  vec2 e=vec2(.0015,0.);
+  return normalize(vec3(
+    mapD(p+e.xyy)-mapD(p-e.xyy),
+    mapD(p+e.yxy)-mapD(p-e.yxy),
+    mapD(p+e.yyx)-mapD(p-e.yyx)));
 }
 
-/* Radial speed lines */
-float speedLines(vec2 uv,vec2 c,float n){
-  vec2 d=uv-c;
-  float a=atan(d.y,d.x);
-  /* thin lines: only ~8% of each angular slice is dark */
-  float pat=1.-step(.08,fract(a/6.2832*n));
-  float dist=length(d);
-  return pat*smoothstep(.05,.14,dist)*(1.-smoothstep(.50,.72,dist));
-}
-
-/* Halftone dots: density 0=white 1=black */
-float halftone(vec2 uv,float density,float freq,float ang){
+/* ── halftone dot screen ── */
+float dots(vec2 uv,float density,float freq,float ang){
   float s=sin(ang),c=cos(ang);
-  vec2 p=mat2(c,-s,s,c)*uv*freq;
-  float r=sqrt(clamp(density,0.,1.))*.48;
-  return smoothstep(r+.035,r-.035,length(fract(p)-.5));
+  vec2 q=mat2(c,-s,s,c)*uv*freq;
+  float r=sqrt(clamp(density,0.,1.))*.44;
+  return smoothstep(r+.06,r-.06,length(fract(q)-.5));
 }
 
-/* ═══════════════════════════════════
-   RING ROPES
-═══════════════════════════════════ */
-float ropes(vec2 p){
-  float d=sdK(p,vec2(-.58,-.50),vec2(.58,-.50),.009);
-  d=min(d,sdK(p,vec2(-.58,-.34),vec2(.58,-.34),.009));
-  d=min(d,sdK(p,vec2(-.58,-.17),vec2(.58,-.17),.009));
-  d=min(d,sdK(p,vec2(-.58,.01), vec2(.58,.01), .009));
-  d=min(d,sdRB(p-vec2(-.58,-.245),vec2(.014,.275),.010));  /* post L */
-  d=min(d,sdRB(p-vec2( .58,-.245),vec2(.014,.275),.010));  /* post R */
-  return d;
+/* ── n-point star ── */
+float star(vec2 d,float n,float r1,float r2,float e){
+  float a=atan(d.y,d.x);
+  float t=abs(fract(a/6.2832*n)-.5)*2.;
+  return smoothstep(mix(r1,r2,t)+e,mix(r1,r2,t)-e,length(d));
 }
 
-/* ═══════════════════════════════════
-   FIGHTER 1  (faces +x, orthodox jab)
-═══════════════════════════════════ */
-float f1(vec2 p){
-  float d=sdC(p-vec2(.07,.260),.058);                      /* head */
-  d=sm(d,sdK(p,vec2(.04,.185),vec2(.06,.215),.023),.020);  /* neck */
-  d=sm(d,sdRB(p-vec2(.0,.06),vec2(.05,.11),.022),.034);    /* torso */
-  d=sm(d,sdRB(p-vec2(-.01,-.075),vec2(.046,.042),.018),.026); /* hips */
-  d=sm(d,sdK(p,vec2(-.03,.13),vec2(.27,.175),.026),.022);  /* jab arm */
-  d=sm(d,sdC(p-vec2(.295,.175),.040),.018);                 /* jab glove */
-  d=sm(d,sdK(p,vec2(.05,.12),vec2(.075,.245),.024),.018);  /* guard arm */
-  d=sm(d,sdC(p-vec2(.075,.258),.036),.014);                 /* guard glove */
-  d=sm(d,sdRB(p-vec2(-.005,-.13),vec2(.048,.028),.014),.020); /* shorts */
-  d=sm(d,sdK(p,vec2(.025,-.155),vec2(.055,-.295),.031),.024); /* leg F */
-  d=sm(d,sdK(p,vec2(-.04,-.155),vec2(-.075,-.295),.031),.024);/* leg R */
-  d=sm(d,sdRB(p-vec2(.075,-.312),vec2(.054,.013),.012),.017); /* shoe F */
-  d=sm(d,sdRB(p-vec2(-.068,-.312),vec2(.048,.013),.012),.017);/* shoe R */
-  return d;
-}
-/* Jab glove only (for red accent) */
-float f1JabGlove(vec2 p){return sdC(p-vec2(.295,.175),.042);}
-/* Guard glove only */
-float f1GrdGlove(vec2 p){return sdC(p-vec2(.075,.258),.038);}
-/* Shorts only */
-float f1Shorts(vec2 p){return sdRB(p-vec2(-.005,-.13),vec2(.050,.030),.016);}
-
-float f1SDF(vec2 p){return f1(p-vec2(-.20,-.32));}
-float f1JabG(vec2 p){return f1JabGlove(p-vec2(-.20,-.32));}
-float f1GrdG(vec2 p){return f1GrdGlove(p-vec2(-.20,-.32));}
-float f1Sh(vec2 p)  {return f1Shorts(p-vec2(-.20,-.32));}
-
-/* ═══════════════════════════════════
-   FIGHTER 2  (faces -x, right cross)
-═══════════════════════════════════ */
-float f2(vec2 p){
-  p.x=-p.x;  /* mirror */
-  float d=sdC(p-vec2(.045,.225),.056);                      /* head ducked */
-  d=sm(d,sdK(p,vec2(.025,.15),vec2(.042,.186),.022),.019);  /* neck */
-  d=sm(d,sdRB(p-vec2(-.015,.04),vec2(.05,.108),.022),.033); /* torso */
-  d=sm(d,sdRB(p-vec2(-.018,-.082),vec2(.044,.04),.017),.025);/* hips */
-  d=sm(d,sdK(p,vec2(.055,.105),vec2(.265,.155),.026),.022); /* cross arm */
-  d=sm(d,sdC(p-vec2(.287,.155),.040),.018);                  /* cross glove */
-  d=sm(d,sdK(p,vec2(-.025,.11),vec2(.095,.195),.023),.018); /* parry arm */
-  d=sm(d,sdC(p-vec2(.105,.200),.034),.014);                  /* parry glove */
-  d=sm(d,sdRB(p-vec2(-.012,-.13),vec2(.046,.027),.013),.019);/* shorts */
-  d=sm(d,sdK(p,vec2(.03,-.152),vec2(.062,-.292),.030),.024); /* leg F */
-  d=sm(d,sdK(p,vec2(-.035,-.152),vec2(-.068,-.292),.030),.024);/*leg R */
-  d=sm(d,sdRB(p-vec2(.072,-.308),vec2(.052,.013),.012),.017);/* shoe F */
-  d=sm(d,sdRB(p-vec2(-.062,-.308),vec2(.047,.013),.012),.017);/*shoe R */
-  return d;
-}
-float f2CrossG(vec2 p){vec2 q=p;q.x=-q.x;return sdC(q-vec2(.287,.155),.042);}
-float f2ParryG(vec2 p){vec2 q=p;q.x=-q.x;return sdC(q-vec2(.105,.200),.036);}
-float f2Shorts(vec2 p){vec2 q=p;q.x=-q.x;return sdRB(q-vec2(-.012,-.13),vec2(.048,.029),.014);}
-
-float f2SDF(vec2 p) {return f2(p-vec2(.20,-.32));}
-float f2CG(vec2 p)  {return f2CrossG(p-vec2(.20,-.32));}
-float f2PG(vec2 p)  {return f2ParryG(p-vec2(.20,-.32));}
-float f2Sh(vec2 p)  {return f2Shorts(p-vec2(.20,-.32));}
-
-/* ═══════════════════════════════════
-   MAIN
-═══════════════════════════════════ */
 void main(){
-  /* aspect-corrected UVs: y in [-1,1], x in [-0.667,0.667] */
-  vec2 uv=(2.*gl_FragCoord.xy-u_res)/u_res.y;
+  vec2 uv=(2.*gl_FragCoord.xy-u_res)/u_res.y;   /* y:[-1,1] */
+  vec2 suv=gl_FragCoord.xy/u_res;               /* screen 0-1 */
+  float px=2./u_res.y;
 
-  /* ink-edge noise for organic silhouette borders */
-  float ink=n2(uv*72.+u_time*.012)*.008;
+  /* ══ 1. PAPER ══ */
+  float pgr=n2(uv*240.)*.5+n2(uv*90.)*.3+n2(uv*30.)*.2;
+  vec3 col=PAPER+(pgr-.5)*.045;
+  /* faint aged blotches */
+  col-=vec3(.035,.030,.020)*smoothstep(.55,.95,n2(uv*3.2+7.));
 
-  /* ── PALETTE ── */
-  vec3 paper =vec3(.942,.906,.848);
-  vec3 inkBlk =vec3(.110,.090,.075);
-  vec3 crimson=vec3(.810,.115,.140);
-  vec3 navy   =vec3(.075,.165,.620);
-  vec3 gold   =vec3(.900,.700,.050);
+  /* ══ 2. GOLD SUN CIRCLE ══ */
+  vec2 cc=vec2(.01,-.06);
+  float cr=length(uv-cc);
+  float circle=smoothstep(.505,.500,cr);
+  /* halftone fade at circle bottom */
+  float fade=smoothstep(-.30,.42,uv.y-cc.y);
+  vec3 sun=mix(GOLD*.92,GOLD*1.06,fade);
+  col=mix(col,sun,circle*.94);
+  /* halftone edge crumble around the rim */
+  float rimZone=smoothstep(.55,.500,cr)*smoothstep(.47,.500,cr);
+  col=mix(col,GOLD*.92,dots(uv,rimZone*.9,26.,.4)*rimZone*.8);
+  /* misregistered ink ring */
+  float ring=abs(length(uv-cc-vec2(.012,-.009))-.517);
+  col=mix(col,INK,smoothstep(px*2.,0.,ring-.004)*.85);
 
-  /* ── 1. PAPER BASE ── */
-  float pg=n2(uv*260.)*.5+n2(uv*130.)*.3+n2(uv*65.)*.2;
-  vec3 col=paper+(pg-.5)*.030+(fbm(uv*3.)-.5)*.014;
+  /* ══ 3. RADIAL RAYS inside circle ══ */
+  vec2 rp=uv-cc;
+  float ang=atan(rp.y,rp.x);
+  float rays=step(.86,fract(ang/6.2832*36.+u_time*.008));
+  col=mix(col,GOLD*.72,rays*circle*smoothstep(.12,.30,cr)*.55);
 
-  /* ── 2. STARBURST ── */
-  vec2 bc=vec2(.005,-.12);
-  float bigB=burst(uv,bc,20.,.08,.58);
-  col=mix(col,mix(paper,crimson,.18),bigB*.75);
+  /* ══ 3.5 GROUND SHADOW — flat halftone ellipse under the glove ══ */
+  vec2 shp=(uv-vec2(.02,-.66))/vec2(.34,.055);
+  float shm=smoothstep(1.,.92,length(shp));
+  col=mix(col,INK,dots(uv,shm*.55,42.,.3)*shm*.45);
 
-  /* halftone texture inside burst zone */
-  float bProx=1.-smoothstep(.04,.62,length(uv-bc));
-  float htB=halftone(uv,bProx*.52+n2(uv*5.)*.12, 24.,.0);
-  col=mix(col,crimson,htB*bProx*.20);
+  /* ══ 4. RAYMARCHED GLOVE ══ */
+  vec3 ro=vec3(0.,0.,3.1);
+  vec3 rd=normalize(vec3(uv-vec2(.01,-.16),-2.55));
+  float t=0.,minD=1e9,part=0.;
+  bool hit=false;
+  for(int i=0;i<110;i++){
+    vec3 pos=ro+rd*t;
+    float d=map(pos,part);
+    minD=min(minD,d);
+    if(d<.0012){hit=true;break;}
+    t+=d*.9;
+    if(t>6.)break;
+  }
 
-  /* second, smaller gold burst at impact  */
-  vec2 imp=vec2(.03,-.165);
-  float gldB=burst(uv,imp,8.,.0,.072);
-  float iPulse=.55+.45*sin(u_time*5.4);
-  col=mix(col,gold,gldB*iPulse);
+  if(hit){
+    vec3 pos=ro+rd*t;
+    vec3 n=calcN(pos);
+    vec3 L=normalize(vec3(-.55,.75,.65));
+    float lam=dot(n,L)*.5+.5;
+    float fres=pow(1.-max(dot(n,-rd),0.),3.);
 
-  /* ── 3. SPEED LINES ── */
-  float spd=speedLines(uv,bc,60.);
-  col=mix(col,inkBlk,spd*.32);
+    /* 3-band cel shade — hard poster bands */
+    vec3 base;
+    if(part<.5){
+      base=RED_MD;
+      if(lam>.68)base=RED_HI;
+      if(lam<.42)base=RED_LO;
+      /* halftone dither only at band boundaries */
+      float b1=abs(lam-.68),b2=abs(lam-.42);
+      float bz=smoothstep(.05,.0,min(b1,b2));
+      base=mix(base,lam>.55?RED_MD:RED_LO,dots(suv*u_res/u_res.y,bz*.7,90.,.6)*bz*.8);
+    }else if(part<1.5){
+      base=RED_LO*.92;                      /* cuff darker leather */
+      if(lam>.65)base=RED_MD;
+    }else{
+      base=CREAM;                            /* trim */
+      if(lam<.45)base=CREAM*.72;
+    }
 
-  /* ── 4. CONCENTRIC RINGS from impact ── */
-  float rd=length(uv-bc);
-  float rings=pow(sin(rd*24.-u_time*2.2)*.5+.5,4.);
-  col=mix(col,inkBlk,rings*(1.-smoothstep(.0,.65,rd))*smoothstep(.02,.08,rd)*.10);
+    /* leather sheen: small tight spec dot */
+    vec3 H=normalize(L-rd);
+    float spec=pow(max(dot(n,H),0.),320.);
+    base=mix(base,CREAM,step(.5,spec)*.85);
 
-  /* ── 5. RING ROPES ── */
-  float rD=ropes(uv);
-  float rMask=smoothstep(.004+ink,-.004-ink,rD);
-  vec3 rCol=inkBlk;
-  if(abs(uv.y-.01)<.06) rCol=crimson;          /* top rope: crimson  */
-  if(abs(uv.y+.17)<.06) rCol=navy;             /* 3rd rope: navy     */
-  col=mix(col,rCol,rMask*.96);
+    /* rim lift on lit side */
+    base+=GOLD*fres*.10;
 
-  /* ── 6. FIGHTER SILHOUETTES ── */
-  float d1=f1SDF(uv), d2=f2SDF(uv);
+    /* interior ink lines where surface turns away (toon crease) */
+    float edge=smoothstep(.32,.16,max(dot(n,-rd),0.));
+    base=mix(base,INK,edge*.85);
 
-  /* flat black bodies with inky edges */
-  col=mix(col,inkBlk,smoothstep(.005+ink,-.005-ink,d1));
-  col=mix(col,inkBlk,smoothstep(.005+ink,-.005-ink,d2));
+    col=mix(col,base,1.);
+  }else{
+    /* clean ink outline around the whole silhouette */
+    float ol=smoothstep(.016,.007,minD);
+    col=mix(col,INK,ol*.92);
+  }
 
-  /* crimson accents on F1 */
-  col=mix(col,crimson,         smoothstep(.004+ink,-.004-ink,f1JabG(uv)));
-  col=mix(col,crimson*.80,     smoothstep(.004+ink,-.004-ink,f1GrdG(uv)));
-  col=mix(col,crimson*.65,     smoothstep(.004+ink,-.004-ink,f1Sh(uv)));
+  /* ══ 5. IMPACT SPARKS + ACTION MARKS ══ */
+  float pulse=.72+.28*sin(u_time*3.1);
+  /* ink 4-point spark, left of the glove on open paper */
+  vec2 ip=vec2(-.575,.14);
+  col=mix(col,INK,star(uv-ip,4.,.004,.058*pulse,px*2.));
+  col=mix(col,PAPER,star(uv-ip,4.,.002,.028*pulse,px*2.));
+  /* small crimson companion spark */
+  vec2 ip2=vec2(-.505,.295);
+  col=mix(col,RED_HI,star(uv-ip2,4.,.003,.032*(2.-pulse),px*2.));
+  /* three speed dashes upper right, angled with the knuckles */
+  for(int k=0;k<3;k++){
+    float fk=float(k);
+    vec2 dp=uv-vec2(.455+fk*.050,.335-fk*.040);
+    dp=mat2(.83,-.55,.55,.83)*dp;
+    float dash=max(abs(dp.x)-.044,abs(dp.y)-.0055);
+    col=mix(col,INK,smoothstep(px,0.,dash)*.9);
+  }
 
-  /* navy accents on F2 */
-  col=mix(col,navy,            smoothstep(.004+ink,-.004-ink,f2CG(uv)));
-  col=mix(col,navy*.80,        smoothstep(.004+ink,-.004-ink,f2PG(uv)));
-  col=mix(col,navy*.65,        smoothstep(.004+ink,-.004-ink,f2Sh(uv)));
-
-  /* ── 7. IMPACT GLOW + CA ── */
-  float iD=length(uv-imp);
-  /* warm halo */
-  col+=gold*exp(-iD*9.)*iPulse*.22;
-  /* bright core */
-  col=mix(col,vec3(1.,.97,.75),exp(-iD*40.)*iPulse);
-  /* expanding shockwave ring */
-  float ring2=abs(iD-.05*(1.+iPulse*.4));
-  col+=gold*exp(-ring2*100.)*iPulse*.35;
-  /* chromatic aberration: colour fringe near impact */
-  float ca=exp(-iD*7.)*.015;
-  col.r+=ca*sin(iD*28.-u_time*3.5);
-  col.b-=ca*sin(iD*28.-u_time*3.5);
-
-  /* ── 8. ROUGH INK BORDER ── */
-  float bx=min(uv.x+.64, .64-uv.x);
-  float by=min(uv.y+.97, .97-uv.y);
-  float bDist=min(bx,by);
-  float bNoise=n2(uv*25.+u_time*.008)*.04;
-  col=mix(inkBlk*.25+col*.2, col, smoothstep(.018+bNoise,.055+bNoise,bDist));
-
-  /* ── 9. HALFTONE SHADOW on lower half ── */
-  /* adds print-texture depth to the lower poster area */
-  float shadow=smoothstep(.30,-.50,uv.y)*.45;
-  float htSh=halftone(uv,shadow,32.,.52);
-  col=mix(col,inkBlk,htSh*shadow*.28);
-
-  /* ── 10. VIGNETTE + GRAIN ── */
-  vec2 sc=gl_FragCoord.xy/u_res;
-  vec2 vv=sc*(1.-sc);
-  col*=pow(clamp(vv.x*vv.y*13.,0.,1.),.35);
-  col+=(h2(uv+fract(u_time*.13)+.3)-.5)*.020;
+  /* ══ 6. FINISH ══ */
+  /* subtle print grain + extremely light edge darkening */
+  col+=(h2(uv+fract(u_time*.11)+.5)-.5)*.028;
+  vec2 vg=suv*(1.-suv);
+  col*=.94+.06*pow(clamp(vg.x*vg.y*30.,0.,1.),.5);
 
   gl_FragColor=vec4(clamp(col,0.,1.),1.);
 }
 `;
 
-/* ── WebGL setup ── */
-function mkSh(type,src){
-  const s=gl.createShader(type);
-  gl.shaderSource(s,src); gl.compileShader(s);
-  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))
-    console.error(gl.getShaderInfoLog(s));
-  return s;
-}
-const prog=gl.createProgram();
-gl.attachShader(prog,mkSh(gl.VERTEX_SHADER,VERT));
-gl.attachShader(prog,mkSh(gl.FRAGMENT_SHADER,FRAG));
-gl.linkProgram(prog);
-if(!gl.getProgramParameter(prog,gl.LINK_STATUS))
-  console.error(gl.getProgramInfoLog(prog));
-gl.useProgram(prog);
-
-const buf=gl.createBuffer();
-gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
+  if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o;}
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,VERT));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FRAG));
+gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(pr));
+gl.useProgram(pr);
+const b=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,b);
 gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-const aPos=gl.getAttribLocation(prog,'a_pos');
-gl.enableVertexAttribArray(aPos);
-gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,0,0);
+const aL=gl.getAttribLocation(pr,'a');
+gl.enableVertexAttribArray(aL);
+gl.vertexAttribPointer(aL,2,gl.FLOAT,false,0,0);
+gl.viewport(0,0,canvas.width,canvas.height);
+gl.uniform2f(gl.getUniformLocation(pr,'u_res'),canvas.width,canvas.height);
+const uT=gl.getUniformLocation(pr,'u_time');
+(function loop(ms){gl.uniform1f(uT,ms*.001);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(loop);})(0);
 
-const uRes=gl.getUniformLocation(prog,'u_res');
-const uTime=gl.getUniformLocation(prog,'u_time');
-gl.uniform2f(uRes,600,900);
-
-(function loop(ms){
-  gl.uniform1f(uTime,ms*.001);
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  requestAnimationFrame(loop);
-})(0);
-
-/* ── responsive scaling ── */
-function fit(){
-  const s=Math.min(innerWidth/600,innerHeight/900);
-  document.querySelector('.poster').style.transform=`scale(${s})`;
-}
-addEventListener('resize',fit); fit();
+function fit(){const s=Math.min(innerWidth/600,innerHeight/900);
+  document.querySelector('.poster').style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
 </script>
 </body>
 </html>
